@@ -1,0 +1,95 @@
+{
+  "_note": "SYNTHETIC SAMPLE DATA for automated tests. All competitions, riders, horses and amounts are fictional.",
+  "source": "results_json",
+  "competitions": [
+    {
+      "id": "SYN-C-DOHA-2026",
+      "name": "Doha Synthetic Tour",
+      "venue": "Doha",
+      "country": "QAT",
+      "level": "CSI5*",
+      "start_date": "2026-11-26",
+      "end_date": "2026-11-29",
+      "currency": "QAR",
+      "classes": [
+        {
+          "name": "Grand Prix",
+          "date": "2026-11-29",
+          "height_cm": 160,
+          "prize_total": 1500000,
+          "results": [
+            {"id": "d-gp-1", "rank": 1, "faults": 0, "time": 39.88, "prize": 495000,
+             "rider": {"name": "HADDAD, Lina", "nation": "KSA", "fei_id": "SYN-R-0001"},
+             "horse": {"name": "Desert Wind (KSA)", "fei_id": "SYN-H-0001", "birth_year": 2014}},
+            {"id": "d-gp-2", "rank": 2, "faults": 0, "time": 40.31, "prize": 300000,
+             "rider": {"name": "Brandt, Sofía", "nation": "GER"},
+             "horse": {"name": "Quintus Blue"}},
+            {"id": "d-gp-3", "rank": 3, "faults": 0, "time": 41.02, "prize": 225000,
+             "rider": {"name": "Omar Al Fayez", "nation": "UAE"},
+             "horse": {"name": "Amira"}},
+            {"id": "d-gp-4", "rank": 4, "faults": 4, "time": 38.50, "prize": 150000,
+             "rider": {"name": "Jamie Whitfield", "nation": "GBR"},
+             "horse": {"name": "Kingsland Echo"}},
+            {"id": "d-gp-5", "rank": 5, "faults": 4, "time": 39.70, "prize": 105000,
+             "rider": {"name": "Marc Delorme", "nation": "FRA", "fei_id": "SYN-R-0002"},
+             "horse": {"name": "Corsaire du Lac", "fei_id": "SYN-H-0002"}}
+          ]
+        },
+        {
+          "name": "Big Tour 1.55m",
+          "date": "2026-11-27",
+          "prize_total": 400000,
+          "results": [
+            {"id": "d-bt-1", "rank": 1, "faults": 0, "time": 55.10, "prize": 132000,
+             "rider": {"name": "Nour Saleh", "nation": "Jordan"}, "horse": "Ilios"},
+            {"id": "d-bt-2", "rank": 2, "faults": 0, "time": 56.40, "prize": 80000,
+             "rider": {"name": "Lina Haddad", "nation": "KSA"}, "horse": "Starlight Express"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "SYN-C-GVA-2026",
+      "name": "Geneva Synthetic Indoor",
+      "venue": "Geneva",
+      "country": "SUI",
+      "level": "CSI5*",
+      "start_date": "2026-11-26",
+      "end_date": "2026-11-29",
+      "classes": [
+        {
+          "name": "Grand Prix",
+          "date": "2026-11-29",
+          "prize_total": {"amount": 1000000, "currency": "CHF"},
+          "currency": "CHF",
+          "results": [
+            {"id": "g-gp-1", "rank": 1, "prize": {"amount": "330'000", "currency": "CHF"},
+             "rider": {"name": "Pieter van Aalst", "nation": "NED", "fei_id": "SYN-R-0008"},
+             "horse": {"name": "Vivaldi Z", "fei_id": "SYN-H-0008"}},
+            {"id": "g-gp-2", "rank": 2, "prize": 200000,
+             "rider": {"name": "Clara Moreau", "nation": "FRA"}, "horse": {"name": "Vagebond"}},
+            {"id": "g-gp-3", "rank": 3, "prize": 150000,
+             "rider": {"name": "Daniel Reyes", "nation": "MEX"}, "horse": {"name": "Tornado Rojo"}},
+            {"id": "g-gp-4", "rank": 4, "prize": 100000,
+             "rider": {"name": "Emma Kowalski", "nation": "POL"}, "horse": {"name": "Bella Notte"}}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "SYN-C-DRESSAGE",
+      "name": "Synthetic Dressage Festival",
+      "discipline": "dressage",
+      "venue": "Lyon",
+      "country": "FRA",
+      "start_date": "2026-11-27",
+      "end_date": "2026-11-28",
+      "currency": "EUR",
+      "classes": [
+        {"name": "Grand Prix Freestyle", "date": "2026-11-28", "results": [
+          {"id": "dr-1", "rank": 1, "prize": 20000, "rider": {"name": "Anna Example", "nation": "GER"}, "horse": "Dancer"}
+        ]}
+      ]
+    }
+  ]
+}

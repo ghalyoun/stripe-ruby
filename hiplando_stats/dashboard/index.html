@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hiplando Stats — local data dashboard</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --panel: #ffffff; --text: #1c2430; --muted: #5d6878; --line: #e2e6ec;
+    --accent: #1f6f5c; --up: #1f7a3d; --down: #b3261e; --warn: #9a6700; --err: #b3261e;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #12161c; --panel: #1a2029; --text: #e6e9ee; --muted: #9aa4b2; --line: #2b3340;
+            --accent: #5cc4a6; --up: #6fd08c; --down: #ff8a80; --warn: #e3b341; --err: #ff8a80; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--text); }
+  header { padding: 16px 24px; border-bottom: 1px solid var(--line); background: var(--panel); display: flex; gap: 16px; align-items: baseline; flex-wrap: wrap; }
+  header h1 { font-size: 18px; margin: 0; }
+  header .note { color: var(--muted); font-size: 12px; }
+  nav { display: flex; gap: 4px; padding: 8px 24px; background: var(--panel); border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+  nav button { border: 0; background: none; color: var(--muted); padding: 8px 12px; border-radius: 6px; cursor: pointer; font: inherit; }
+  nav button.active { background: var(--bg); color: var(--text); font-weight: 600; }
+  main { padding: 20px 24px; max-width: 1200px; }
+  .controls { display: flex; gap: 12px; align-items: center; margin-bottom: 12px; flex-wrap: wrap; }
+  select, input { font: inherit; padding: 5px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--text); }
+  table { width: 100%; border-collapse: collapse; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: 12px; color: var(--muted); font-weight: 600; background: var(--bg); }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  tr:last-child td { border-bottom: 0; }
+  .up { color: var(--up); } .down { color: var(--down); } .muted { color: var(--muted); }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; margin-bottom: 18px; }
+  .tile { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px; }
+  .tile .label { color: var(--muted); font-size: 12px; } .tile .value { font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .badge { display: inline-block; padding: 1px 7px; border-radius: 10px; font-size: 12px; border: 1px solid var(--line); }
+  .badge.error, .badge.failed, .badge.cancelled, .badge.removed { color: var(--err); border-color: currentColor; }
+  .badge.warning, .badge.partial, .badge.postponed, .badge.updated { color: var(--warn); border-color: currentColor; }
+  .badge.succeeded, .badge.added, .badge.reinstated { color: var(--up); border-color: currentColor; }
+  h2 { font-size: 15px; margin: 22px 0 8px; }
+  a { color: var(--accent); cursor: pointer; text-decoration: none; }
+  .empty { padding: 24px; color: var(--muted); background: var(--panel); border: 1px dashed var(--line); border-radius: 8px; }
+  #detail { margin-top: 18px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Hiplando Stats · data dashboard</h1>
+  <span class="note">Local, read-only view of the backend database. Nothing here publishes or modifies statistics.</span>
+</header>
+<nav id="tabs">
+  <button data-tab="rankings" class="active">Rankings</button>
+  <button data-tab="schedule">Schedule</button>
+  <button data-tab="imports">Imports</button>
+  <button data-tab="quality">Data quality</button>
+  <button data-tab="review">Identity review</button>
+  <button data-tab="legacy">Legacy Hiplando</button>
+</nav>
+<main id="view"></main>
+
+<script>
+const $ = (sel, el = document) => el.querySelector(sel);
+const esc = (v) => v == null ? "" : String(v).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+const money = (v, ccy) => v == null ? "" : Number(v).toLocaleString(undefined, {minimumFractionDigits: 0, maximumFractionDigits: 0}) + (ccy ? " " + ccy : "");
+const badge = (v) => `<span class="badge ${esc(v)}">${esc(v)}</span>`;
+
+async function api(path) {
+  const res = await fetch(path);
+  const body = await res.json();
+  if (!res.ok) throw new Error(body.error || res.statusText);
+  return body;
+}
+
+function table(cols, rows) {
+  if (!rows.length) return `<div class="empty">No data yet.</div>`;
+  return `<table><thead><tr>${cols.map(c => `<th class="${c.num ? "num" : ""}">${esc(c.label)}</th>`).join("")}</tr></thead>
+    <tbody>${rows.map(r => `<tr>${cols.map(c => `<td class="${c.num ? "num" : ""}">${c.html ? c.html(r) : esc(r[c.key])}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+}
+
+const state = { type: "riders", window: "ytd", week: "" };
+
+async function renderRankings() {
+  const view = $("#view");
+  const snaps = await api(`/api/rankings/snapshots?type=${state.type === "riders" ? "rider" : "horse"}&window=${state.window}`);
+  const weeks = [...new Set(snaps.map(s => s.week_end))];
+  view.innerHTML = `<div class="controls">
+      <select id="r-type"><option value="riders">Top riders</option><option value="horses">Top horses</option></select>
+      <select id="r-window"><option value="ytd">Year to date</option><option value="week">Single week</option><option value="rolling_52w">Rolling 52 weeks</option></select>
+      <select id="r-week">${weeks.map(w => `<option value="${esc(w)}">Week ending ${esc(w)}</option>`).join("") || "<option value=''>no snapshots</option>"}</select>
+      <span id="r-meta" class="muted"></span></div><div id="r-table"></div><div id="detail"></div>`;
+  $("#r-type").value = state.type; $("#r-window").value = state.window;
+  if (state.week && weeks.includes(state.week)) $("#r-week").value = state.week;
+  for (const id of ["r-type", "r-window", "r-week"]) $("#" + id).onchange = () => {
+    state.type = $("#r-type").value; state.window = $("#r-window").value; state.week = id === "r-week" ? $("#r-week").value : state.week;
+    renderRankings();
+  };
+  if (!weeks.length) { $("#r-table").innerHTML = `<div class="empty">No ranking snapshots yet. Run <code>python -m hiplando rankings</code>.</div>`; return; }
+  const week = $("#r-week").value;
+  try {
+    const data = await api(`/api/rankings/${state.type}?window=${state.window}&week=${week}`);
+    const s = data.snapshot;
+    $("#r-meta").textContent = `revision ${s.revision} · ${s.period_start} → ${s.week_end} · ${s.method_version} · generated ${s.generated_at}`;
+    const kind = state.type === "riders" ? "rider" : "horse";
+    $("#r-table").innerHTML = table([
+      {label: "#", key: "position", num: true},
+      {label: "Move", num: true, html: r => r.movement == null ? `<span class="muted">new</span>` : r.movement > 0 ? `<span class="up">▲ ${r.movement}</span>` : r.movement < 0 ? `<span class="down">▼ ${-r.movement}</span>` : `<span class="muted">–</span>`},
+      {label: kind === "rider" ? "Rider" : "Horse", html: r => `<a data-${kind}="${r.id}">${esc(r.name)}</a>`},
+      ...(kind === "rider" ? [{label: "Nation", key: "country"}] : []),
+      {label: "Prize money", num: true, html: r => money(r.prize_money, r.currency)},
+      {label: "Results", key: "results", num: true},
+      {label: "Wins", key: "wins", num: true},
+    ], data.entries);
+    $("#r-table").querySelectorAll("a[data-rider], a[data-horse]").forEach(a => a.onclick = () => showEntity(a.dataset.rider ? "riders" : "horses", a.dataset.rider || a.dataset.horse));
+  } catch (e) { $("#r-table").innerHTML = `<div class="empty">${esc(e.message)}</div>`; }
+}
+
+async function showEntity(kind, id) {
+  const d = await api(`/api/${kind}/${id}`);
+  const e = d.rider || d.horse;
+  $("#detail").innerHTML = `<h2>${esc(e.display_name)} ${e.country ? "· " + esc(e.country) : ""} ${e.fei_id ? `<span class="muted">(${esc(e.fei_id)})</span>` : ""}</h2>
+    <p class="muted">Known as: ${d.aliases.map(esc).join(", ")}</p>` + table([
+      {label: "Date", key: "class_date"}, {label: "Competition", key: "competition"}, {label: "Class", key: "class_name"},
+      {label: kind === "riders" ? "Horse" : "Rider", key: kind === "riders" ? "horse" : "rider"},
+      {label: "Rank", key: "rank", num: true}, {label: "Status", html: r => badge(r.status)},
+      {label: "Prize", num: true, html: r => money(r.prize, r.prize_currency)},
+      {label: "Base", num: true, html: r => money(r.prize_base, r.base_currency)},
+      {label: "Sources", key: "sources"},
+    ], d.results);
+}
+
+async function renderSchedule() {
+  const [events, changes] = await Promise.all([api("/api/schedule?days=365&include_removed=1"), api("/api/schedule/changes?since=2000-01-01&limit=200")]);
+  $("#view").innerHTML = `<h2>Competition calendar</h2>` + table([
+      {label: "Start", key: "start_date"}, {label: "End", key: "end_date"}, {label: "Event", html: r => r.url ? `<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.name)}</a>` : esc(r.name)},
+      {label: "Level", key: "level"}, {label: "Venue", html: r => [r.venue, r.city].filter(Boolean).map(esc).join(", ")},
+      {label: "Country", key: "country"}, {label: "Status", html: r => badge(r.status)}, {label: "Source", key: "source"},
+      {label: "Last seen", key: "last_seen_at"},
+    ], events) + `<h2>Detected changes</h2>` + table([
+      {label: "Detected", key: "detected_at"}, {label: "Event", key: "event_name"}, {label: "Change", html: r => badge(r.change_type)},
+      {label: "Field", key: "field"}, {label: "Old", key: "old_value"}, {label: "New", key: "new_value"},
+    ], changes);
+}
+
+async function renderImports() {
+  const [runs, sources, jobs] = await Promise.all([api("/api/imports?limit=100"), api("/api/sources"), api("/api/jobs")]);
+  $("#view").innerHTML = `<h2>Sources</h2>` + table([
+      {label: "Code", key: "code"}, {label: "Name", key: "name"}, {label: "Kind", key: "kind"},
+      {label: "Access policy", key: "access_policy"}, {label: "Last import", key: "last_import"}, {label: "Note", key: "license_note"},
+    ], sources) + `<h2>Import runs</h2>` + table([
+      {label: "#", key: "id", num: true}, {label: "Started", key: "started_at"}, {label: "Source", key: "source"}, {label: "Adapter", key: "adapter"},
+      {label: "Status", html: r => badge(r.status)}, {label: "Seen", key: "records_seen", num: true}, {label: "Inserted", key: "inserted", num: true},
+      {label: "Dupes", key: "duplicates", num: true}, {label: "Rejected", key: "rejected", num: true}, {label: "Notes", key: "notes"},
+    ], runs) + `<h2>Scheduled jobs</h2>` + table([
+      {label: "Job", key: "name"}, {label: "Task", key: "task"}, {label: "Cron (UTC)", key: "cron"},
+    ], jobs.configured) + `<h2>Recent job runs</h2>` + table([
+      {label: "Job", key: "job_name"}, {label: "Slot", key: "scheduled_for"}, {label: "Status", html: r => badge(r.status)}, {label: "Message", key: "message"},
+    ], jobs.recent_runs);
+}
+
+async function renderQuality() {
+  const [q, errors] = await Promise.all([api("/api/quality?days=3650"), api("/api/errors?limit=200")]);
+  const t = q.totals, c = q.completeness;
+  const tiles = [["Results", t.results], ["Active riders", t.riders_active], ["Active horses", t.horses_active], ["Competitions", t.competitions],
+    ["Rejection rate", (q.rejection_rate * 100).toFixed(1) + "%"], ["Results with warnings", c.results_with_warnings],
+    ["Source conflicts", c.results_with_source_conflicts], ["Open identity reviews", Object.values(q.identity_review_open).reduce((a, b) => a + b, 0)],
+    ["Schedule events", t.schedule_events], ["Ranking snapshots", t.ranking_snapshots]];
+  $("#view").innerHTML = `<div class="tiles">${tiles.map(([l, v]) => `<div class="tile"><div class="label">${esc(l)}</div><div class="value">${esc(v)}</div></div>`).join("")}</div>
+    <h2>Validation issues</h2>` + table([{label: "Rule", key: "rule"}, {label: "Severity", html: r => badge(r.severity)}, {label: "Count", key: "n", num: true}], q.validation_issues) +
+    `<h2>Completeness</h2>` + table([{label: "Check", key: "k"}, {label: "Count", key: "v", num: true}], Object.entries(c).map(([k, v]) => ({k, v}))) +
+    `<h2>Currencies</h2>` + table([{label: "Currency", key: "currency"}, {label: "Results", key: "n", num: true}, {label: "Latest rate used", key: "latest_rate_used"}], q.currencies) +
+    `<h2>Error log</h2>` + table([{label: "Time", key: "created_at"}, {label: "Severity", html: r => badge(r.severity)}, {label: "Code", key: "code"},
+      {label: "Message", key: "message"}, {label: "Run", key: "import_run_id", num: true}, {label: "Job", key: "job_name"}], errors);
+}
+
+async function renderReview() {
+  const rows = await api("/api/review-queue");
+  $("#view").innerHTML = `<p class="muted">Possible duplicate identities. Resolve with <code>python -m hiplando review merge ID</code> or <code>review reject ID</code>.</p>` + table([
+    {label: "ID", key: "id", num: true}, {label: "Type", key: "entity_type"}, {label: "New record", html: r => `${esc(r.new_name)} <span class="muted">#${r.new_entity_id}</span>`},
+    {label: "Possible match", html: r => `${esc(r.candidate_name)} <span class="muted">#${r.candidate_entity_id}</span>`},
+    {label: "Score", num: true, html: r => Number(r.score).toFixed(3)}, {label: "Reason", key: "reason"}, {label: "Created", key: "created_at"},
+  ], rows);
+}
+
+async function renderLegacy() {
+  const rows = await api("/api/legacy");
+  $("#view").innerHTML = `<p class="muted">Existing Hiplando statistics, preserved exactly as imported. These rows are append-only and are never recalculated.</p>` + table([
+    {label: "Period", key: "period_label"}, {label: "Type", key: "entity_type"}, {label: "#", key: "position", num: true}, {label: "Name", key: "name"},
+    {label: "Country", key: "country"}, {label: "Prize money", num: true, html: r => money(r.prize_money, r.currency)},
+    {label: "Linked entity", key: "matched_entity_id", num: true}, {label: "Imported", key: "imported_at"},
+  ], rows);
+}
+
+const renderers = { rankings: renderRankings, schedule: renderSchedule, imports: renderImports, quality: renderQuality, review: renderReview, legacy: renderLegacy };
+async function show(tab) {
+  document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+  $("#view").innerHTML = `<div class="empty">Loading…</div>`;
+  try { await renderers[tab](); } catch (e) { $("#view").innerHTML = `<div class="empty">Could not load: ${esc(e.message)}</div>`; }
+}
+document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => show(b.dataset.tab));
+show("rankings");
+</script>
+</body>
+</html>

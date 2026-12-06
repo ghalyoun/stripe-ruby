@@ -1,0 +1,65 @@
+{
+  "database": "var/hiplando_stats.db",
+  "base_currency": "EUR",
+  "fx_max_staleness_days": 31,
+  "rankings": {
+    "top_n": 100,
+    "windows": [
+      "week",
+      "ytd",
+      "rolling_52w"
+    ],
+    "method_version": "prize-money-v1"
+  },
+  "identity": {
+    "auto_merge_threshold": 0.95,
+    "review_threshold": 0.85
+  },
+  "fetch": {
+    "allow_live_fetch": false
+  },
+  "sources": {
+    "horsai_events": {
+      "access_policy": "sample_only",
+      "_comment": "Change to public_robots_checked or authorized_api ONLY once horsai.co has confirmed automated access is allowed, then set fetch.allow_live_fetch to true."
+    },
+    "results_csv": {
+      "options": {
+        "columns": {
+          "prize": "Prize Money (local)"
+        }
+      },
+      "_comment": "options.columns maps canonical fields to unusual header names for this source."
+    }
+  },
+  "jobs": [
+    {
+      "name": "daily_schedule",
+      "task": "import_schedule",
+      "cron": "15 5 * * *",
+      "params": {
+        "source": "horsai_events"
+      }
+    },
+    {
+      "name": "results_inbox",
+      "task": "import_results_inbox",
+      "cron": "0 */3 * * *",
+      "params": {}
+    },
+    {
+      "name": "weekly_rankings",
+      "task": "compute_rankings",
+      "cron": "30 6 * * 1",
+      "params": {}
+    },
+    {
+      "name": "daily_quality_report",
+      "task": "quality_report",
+      "cron": "45 6 * * *",
+      "params": {
+        "days": 7
+      }
+    }
+  ]
+}
