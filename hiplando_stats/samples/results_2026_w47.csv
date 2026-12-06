@@ -1,0 +1,17 @@
+competition,start_date,end_date,venue,venue_country,level,class,class_date,class_prize_total,rider,nation,rider_fei_id,horse,horse_fei_id,rank,status,faults,time,prize,currency
+Riyadh Synthetic Masters,2026-11-19,2026-11-22,Riyadh,KSA,CSI5*,Grand Prix,2026-11-22,1000000,Lina Haddad,KSA,SYN-R-0001,Desert Wind,SYN-H-0001,1,,0,38.12,330000,SAR
+Riyadh Synthetic Masters,2026-11-19,2026-11-22,Riyadh,KSA,CSI5*,Grand Prix,2026-11-22,1000000,Marc Delorme,FRA,SYN-R-0002,Corsaire du Lac,SYN-H-0002,2,,0,39.01,200000,SAR
+Riyadh Synthetic Masters,2026-11-19,2026-11-22,Riyadh,KSA,CSI5*,Grand Prix,2026-11-22,1000000,Sofia Brandt,GER,SYN-R-0003,Quintus Blue,SYN-H-0003,3,,4,70.50,150000,SAR
+Riyadh Synthetic Masters,2026-11-19,2026-11-22,Riyadh,KSA,CSI5*,Grand Prix,2026-11-22,1000000,James Whitfield,GBR,,Kingsland Echo,,4,,4,72.10,100000,SAR
+Riyadh Synthetic Masters,2026-11-19,2026-11-22,Riyadh,KSA,CSI5*,Grand Prix,2026-11-22,1000000,Omar Al-Fayez,UAE,,Amira,,,EL,,,0,SAR
+Riyadh Synthetic Masters,2026-11-19,2026-11-22,Riyadh,KSA,CSI5*,Grand Prix,2026-11-22,1000000,Emma Kowalski,POL,,Bella Notte,,,RET,,,5000,SAR
+Riyadh Synthetic Masters,2026-11-19,2026-11-22,Riyadh,KSA,CSI5*,Speed 1.50m,2026-11-20,200000,Omar Al-Fayez,UAE,,Amira,,1,,0,61.20,60000,SAR
+Riyadh Synthetic Masters,2026-11-19,2026-11-22,Riyadh,KSA,CSI5*,Speed 1.50m,2026-11-20,200000,Nour Saleh,JOR,,Ilios,,2,,0,62.00,40000,SAR
+Riyadh Synthetic Masters,2026-11-19,2026-11-22,Riyadh,KSA,CSI5*,Speed 1.50m,2026-11-20,200000,Lina Haddad,KSA,SYN-R-0001,Starlight Express,,3,,4,60.00,30000,SAR
+Lyon Synthetic Indoor,2026-11-19,2026-11-22,Lyon,FRA,CSI4*,Grand Prix,2026-11-22,300000,Clara Moreau,FRA,,Vagebond,,1,,0,40.20,99000,EUR
+Lyon Synthetic Indoor,2026-11-19,2026-11-22,Lyon,FRA,CSI4*,Grand Prix,2026-11-22,300000,Pieter van Aalst,NED,SYN-R-0008,Vivaldi Z,SYN-H-0008,2,,0,41.00,60000,EUR
+Lyon Synthetic Indoor,2026-11-19,2026-11-22,Lyon,FRA,CSI4*,Grand Prix,2026-11-22,300000,Marc Delorme,FRA,SYN-R-0002,Ulysse des Pres,,3,,4,39.90,45000,EUR
+Lyon Synthetic Indoor,2026-11-19,2026-11-22,Lyon,FRA,CSI4*,Grand Prix,2026-11-22,300000,Daniel Reyes,MEX,,Tornado Rojo,,4,,4,41.70,30000,EUR
+Lyon Synthetic Indoor,2026-11-19,2026-11-22,Lyon,FRA,CSI4*,Grand Prix,2026-11-22,300000,Emma Kowalski,POL,,Bella Notte,,5,,8,43.00,9000,XYZ
+Lyon Synthetic Indoor,2026-11-19,2026-11-22,Lyon,FRA,CSI4*,Grand Prix,2026-11-22,300000,Hugo Lambert,FRA,,,,6,,8,44.10,6000,EUR
+Lyon Synthetic Indoor,2026-11-19,2026-11-22,Lyon,FRA,CSI4*,Grand Prix,2026-11-22,300000,Clara Moreau,FRA,,Vagebond,,1,,0,40.20,99000,EUR

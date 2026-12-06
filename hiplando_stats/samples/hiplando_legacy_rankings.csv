@@ -1,0 +1,8 @@
+type,period,rank,name,country,prize_money,currency
+rider,2026-W46,1,Lina Haddad,KSA,"412,500.00",EUR
+rider,2026-W46,2,Marc Delorme,FRA,"301,200.00",EUR
+rider,2026-W46,3,Clara Moreau,FRA,"255,000.00",EUR
+rider,2026-W46,4,Legacy-Only Rider,IRL,"190,000.00",EUR
+horse,2026-W46,1,Desert Wind,,"290,000.00",EUR
+horse,2026-W46,2,Vagebond,,"210,000.00",EUR
+horse,2026-W46,3,Corsaire du Lac,,"180,500.00",EUR
